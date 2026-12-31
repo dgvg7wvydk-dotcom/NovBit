@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "scope": "headers only",
+  "checkpoints": [
+    {
+      "headers": 120,
+      "height": 213,
+      "tip": "00a539ccbfa939a4df0df1008bb0aac7f558a3244208e0ee76cef19af6ba89dd",
+      "sample_work": 30720
+    },
+    {
+      "headers": 202,
+      "height": 295,
+      "tip": "0001238b97a3f29fb8ee438193c8e0580b45b9b1114343dc42f1cf95d45044c1",
+      "sample_work": 51712
+    }
+  ]
+}
+test_correct (test_verify_headers.SampleTests.test_correct) ... ok
+test_corrupted_parent (test_verify_headers.SampleTests.test_corrupted_parent) ... ok
+test_extra_byte (test_verify_headers.SampleTests.test_extra_byte) ... ok
+test_reordered (test_verify_headers.SampleTests.test_reordered) ... ok
+test_truncated (test_verify_headers.SampleTests.test_truncated) ... ok
+test_wrong_profile (test_verify_headers.SampleTests.test_wrong_profile) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+OK
