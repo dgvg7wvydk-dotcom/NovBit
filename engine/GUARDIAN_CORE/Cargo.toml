@@ -1,0 +1,52 @@
+[package]
+name = "novbit_core_bridge"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+novbit_bulletproofs = { path = "core" }
+novbit_quantum_privacy_experiment = { path = "privacy" }
+ed25519-dalek = "=2.2.0"
+sha2 = { version = "=0.10.9", features = ["compress"] }
+zeroize = "=1.8.2"
+rand = "0.8.5"
+rpassword = { version = "=8.0.0", optional = true }
+
+[features]
+# LAB02 (Claude) : construit le noeud P2P et le coeur pour le testnet prive (reseau distinct).
+testnet_prive = ["novbit_bulletproofs/testnet_prive"]
+# AGREG01 2b : profil n. 3. Active ensemble le coeur ET le profil du noeud (jamais l'un sans l'autre).
+preuves_agregees = ["testnet_prive", "novbit_bulletproofs/preuves_agregees"]
+# HYBRIDE01 (ETUDE) : profil n. 4. Le noeud novbit_node01 seulement ; les anciens modules du pont ne sont pas compiles.
+hybride01 = ["testnet_prive", "novbit_bulletproofs/hybride01", "dep:rpassword"]
+# M19 (audit 2b) : AUCUNE des deux features ci-dessous ne change la validite d'un bloc.
+# demo_tx : seulement les commandes de laboratoire `mine-spend` et `mine-limits`, qui fabriquent des blocs.
+demo_tx = ["preuves_agregees"]
+# reseau_tx (PHASE 1) : construit le noeud `novbit_node01`, avec mempool et relais des transactions NON confirmees.
+# Elle ne change la validite d'aucun bloc.
+reseau_tx = []
+
+[target.'cfg(unix)'.dependencies]
+libc = "=0.2.192"
+
+# PHASE 1 : noeud de laboratoire (chaine durable, rattrapage par plages, mempool, relais). Absent sans `reseau_tx`.
+[[bin]]
+name = "novbit_node01"
+path = "src/bin/novbit_node01.rs"
+required-features = ["reseau_tx"]
+
+[[bin]]
+name = "novbit_mineur"
+path = "src/bin/novbit_mineur.rs"
+required-features = ["hybride01", "reseau_tx"]
+
+[[bin]]
+name = "novbit_portefeuille"
+path = "src/bin/novbit_portefeuille.rs"
+required-features = ["hybride01", "reseau_tx"]
+
+[[bin]]
+name = "novbit_explorateur"
+path = "src/bin/novbit_explorateur.rs"
+required-features = ["hybride01", "reseau_tx"]

@@ -1,0 +1,28 @@
+{
+ "chaine": {
+  "sha256": "b8fac28a02303a75703026f9b9e2b74ab1bb2d14c1d37d24737282f8c73b00f9",
+  "octets": 53389
+ },
+ "sources_sha256": "1ebb685c1425b80137a82dcef81e50634d52787ed306acdfcc396e3f9ec4fcc0",
+ "blocs": 105,
+ "transactions": 3,
+ "doubles_signatures": 3,
+ "connus_sha256": "99d1c4efe1906cbc5d3fa57db8ad5ba6695d59a94c2d74d29866efd7e6fd58ef",
+ "champs_variables": [
+  "relecture_s"
+ ],
+ "rapport_rust": {
+  "rapport": "true",
+  "queue_retiree": "0",
+  "hauteur": "198",
+  "sommet": "\"001a0126c395463c8b3753411c8cb6e037f6d4a8be76579eb284106dcdb86c2d\"",
+  "travail": "\"00000000000000000000000000000000000000000000000000000000000000000000000000006900\"",
+  "emission": "990000000000",
+  "utxo": "107",
+  "connus": "111",
+  "bits": "536936447",
+  "blocs": "105",
+  "reorg": "0",
+  "utxo_sha256": "\"c2169c246502a3b727dfe0203c75cbe5b70c915ca51eafcf6228d655980953d6\""
+ }
+}

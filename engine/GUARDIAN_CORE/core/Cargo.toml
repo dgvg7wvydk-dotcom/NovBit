@@ -1,0 +1,25 @@
+[package]
+name = "novbit_bulletproofs"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bulletproofs = "5.0.0"
+curve25519-dalek = { version = "4.1.3", features = ["rand_core"] }
+ed25519-dalek = { version = "2.2.0", features = ["rand_core"] }
+merlin = "3.0.0"
+rand = "0.8.5"
+sha2 = "0.10.9"
+hkdf = "=0.12.4"
+zeroize = "=1.8.2"
+novbit_quantum_shield = { path = "../../QUANTUM_SHIELD" }
+argon2 = { version = "=0.5.3", optional = true }
+aes-gcm = { version = "=0.10.3", optional = true }
+
+[features]
+# LAB02 (Claude) : identifiant de reseau distinct pour le testnet prive. Desactive par defaut.
+testnet_prive = []
+# AGREG01 (Claude) : preuve de montant agregee par transaction. Exige le testnet.
+preuves_agregees = ["testnet_prive"]
+# HYBRIDE01 (ETUDE, non fusionne) : Ed25519 + ML-DSA-65 obligatoires et montants publics. Exclut preuves_agregees.
+hybride01 = ["testnet_prive", "dep:argon2", "dep:aes-gcm"]

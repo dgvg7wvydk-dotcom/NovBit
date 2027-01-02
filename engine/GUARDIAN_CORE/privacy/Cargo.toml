@@ -1,0 +1,23 @@
+[package]
+name = "novbit_quantum_privacy_experiment"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+
+[dependencies]
+aes = { version = "=0.8.4", default-features = false, features = ["zeroize"] }
+ghash = { version = "=0.5.1", default-features = false, features = ["zeroize"] }
+polyval = { version = "=0.6.2", default-features = false, features = ["zeroize"] }
+fips203 = { version = "=0.4.3", default-features = false, features = ["ml-kem-768", "default-rng"] }
+hkdf = "=0.12.4"
+sha2 = "=0.10.9"
+aes-gcm = { version = "=0.10.3", features = ["zeroize"] }
+zeroize = "=1.8.2"
+rand_core = { version = "=0.6.4", features = ["getrandom"] }
+
+ed25519-dalek = { version = "=2.2.0", features = ["rand_core", "zeroize"] }
+fips204 = "=0.5.2"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(curve25519_dalek_backend, values("serial", "simd", "fiat", "avx512", "unstable_avx512"))', 'cfg(novbit_production)'] }

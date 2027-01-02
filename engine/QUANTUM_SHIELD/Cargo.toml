@@ -1,0 +1,13 @@
+[package]
+name = "novbit_quantum_shield"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+ed25519-dalek = { version = "2.2.0", features = ["rand_core"] }
+fips204 = "0.5.2"
+rand = "0.8.5"
+sha2 = "0.10.9"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(curve25519_dalek_backend, values("serial", "simd", "fiat", "avx512", "unstable_avx512"))', 'cfg(novbit_production)'] }

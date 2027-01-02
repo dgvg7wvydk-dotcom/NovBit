@@ -1,0 +1,3 @@
+# Files are checked by SHA-256: never convert line endings.
+engine/** -text
+replay/** -text

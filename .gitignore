@@ -1,0 +1,11 @@
+target/
+__pycache__/
+# Never commit keys, wallets or node data
+wallet*.json
+*.nov
+*.key
+access.txt
+mempool.dat
+peers.txt
+*.pem
+.env*

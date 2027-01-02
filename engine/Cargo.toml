@@ -1,0 +1,9 @@
+[workspace]
+resolver = "2"
+members = [
+    "GUARDIAN_CORE",
+    "GUARDIAN_CORE/core",
+    "GUARDIAN_CORE/privacy",
+    "GUARDIAN_CORE/guardian_integrity",
+    "QUANTUM_SHIELD",
+]

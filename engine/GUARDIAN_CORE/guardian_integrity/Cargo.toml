@@ -1,0 +1,11 @@
+[package]
+name = "novbit_guardian_integrity"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+sha2 = "=0.10.9"
+ed25519-dalek = "=2.2.0"
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(curve25519_dalek_backend, values("serial", "simd", "fiat", "avx512", "unstable_avx512"))', 'cfg(novbit_production)'] }

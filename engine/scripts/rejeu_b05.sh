@@ -1,0 +1,27 @@
+#!/bin/bash
+# B-05B : rejeu par un TIERS EXTERNE, sur SA machine Linux, avec SON compilateur. Laboratoire, aucun mainnet.
+# Lance par Claude, ChatGPT ou le fondateur, il ne vaut PAS rejeu independant.
+# Usage, depuis le dossier SOURCES :   bash scripts/rejeu_b05.sh <chaine .dat ou .dat.xz> <ATTENDU.json> <SHA-256 de ATTENDU.json> <dossier neuf>
+#   Le SHA-256 doit arriver par un AUTRE chemin que les fichiers (de vive voix, autre messagerie) : sinon, celui qui change les fichiers change aussi l'empreinte.
+# Il faut : rustc et cargo (1.97.0 et 1.100.1 essayes), python3 avec cryptography (ML-DSA) et libsodium, xz, et 4 fois la taille de la chaine sur le disque.
+set -euo pipefail; [ $# = 4 ] || { sed -n 2,7p "$0"; exit 2; }
+S=$(cd "$(dirname "$0")/.." && pwd); C=$(readlink -f "$1"); A=$(readlink -f "$2"); W=$4; mkdir "$W"; W=$(readlink -f "$W"); V=$W/VERDICT_B05.txt; T0=$(date +%s); fini=0
+dire() { echo "$*" | tee -a "$V"; }; sha() { sha256sum < "$1" | cut -c1-64; }; att() { python3 -c "import json,sys; v=json.load(open(sys.argv[1])); [v:=v[k] for k in sys.argv[2].split('.')]; print(v)" "$A" "$1"; }; egal() { [ "$2" = "$3" ] || { dire "DIFFERENCE, $1 : obtenu $2, attendu $3"; exit 1; }; }
+finir() { r=$?; [ $fini = 1 ] || { dire "VERDICT : ECHEC a l'etape « $E »"; [ $r != 0 ] || r=1; }; (cd "$W" && find . -maxdepth 1 -type f ! -name SHA256SUMS.txt | LC_ALL=C sort | xargs sha256sum > SHA256SUMS.txt) || true; exit $r; }; trap finir EXIT
+E=empreintes; dire "NOVBIT B-05, $(date -u +%FT%TZ)"; dire "Machine : $(uname -srm), $(nproc) processeurs ; $(rustc --version) ; $(cargo --version) ; $(python3 --version)"
+egal 'ATTENDU.json' "$(sha "$A")" "$3"; dire "Valeurs attendues : $3"; [ -f "$S/SHA256SUMS.txt" ] || { dire 'Liste d empreintes des sources absente'; exit 1; }
+egal 'liste des sources' "$(sha "$S/SHA256SUMS.txt")" "$(att sources_sha256)"; (cd "$S" && sha256sum -c --quiet --strict SHA256SUMS.txt); n=$(cd "$S" && find . -type f ! -path ./SHA256SUMS.txt ! -path '*/__pycache__/*' | wc -l); egal 'nombre de fichiers des sources' "$n" "$(wc -l < "$S/SHA256SUMS.txt")"; dire "Sources : $n fichiers conformes, aucun en plus"
+mkdir "$W/N" "$W/T"; case $C in *.xz) xz -dc "$C" > "$W/N/chain.dat";; *) cp "$C" "$W/N/chain.dat";; esac
+egal 'taille de la chaine' "$(stat -c %s "$W/N/chain.dat")" "$(att chaine.octets)"; egal 'chaine' "$(sha "$W/N/chain.dat")" "$(att chaine.sha256)"; dire "Chaine : $(att chaine.octets) octets, $(att chaine.sha256)"
+E=compilation; export CARGO_TARGET_DIR=$W/cible CARGO_INCREMENTAL=0 PYTHONDONTWRITEBYTECODE=1; cd "$S/GUARDIAN_CORE"; F="hybride01 reseau_tx"
+cargo build --locked --release -p novbit_core_bridge --features "$F" --bin novbit_node01 > "$W/journal_compilation.txt" 2>&1; N=$W/cible/release/novbit_node01; dire "Programme compile ici : $(sha "$N")"
+E='essais du coeur'; cargo test --locked --release -p novbit_bulletproofs --features hybride01 > "$W/journal_coeur.txt" 2>&1; E='essais du noeud'; cargo test --locked --release -p novbit_core_bridge --features "$F" --bin novbit_node01 > "$W/journal_noeud.txt" 2>&1
+B=$(cat "$W"/journal_{coeur,noeud}.txt | awk '/^test result/{p+=$4;f+=$6;i+=$8;m+=$12}END{print p" reussis, "f" echoues, "i" ignores, "m" ecartes"}'); dire "Essais : $B"; case $B in *' 0 echoues, 0 ignores, 0 ecartes') ;; *) exit 1;; esac
+E='rejeu Rust'; "$N" repair "$W/N" > "$W/journal_reparation.txt"; grep -q 'set aside 0 bytes, reason: no damage' "$W/journal_reparation.txt"; "$N" report "$W/N" > "$W/rapport_rust.json" 2> "$W/journal_rust.txt"
+egal 'chaine apres le rejeu' "$(sha "$W/N/chain.dat")" "$(att chaine.sha256)"; E='rapport Rust, comparaison stricte'; python3 "$S/scripts/comparer_rapport.py" "$W/rapport_rust.json" "$A" | tee -a "$V"
+E='rejeu Python, toutes les signatures'; python3 "$S/ORACLE/oracle_hybride01.py" --mode=complet "$W/N/chain.dat" "$W/rapport_rust.json" > "$W/journal_python.txt"; grep -qx 'ACCORD EXACT AVEC LE NOEUD' "$W/journal_python.txt"
+egal 'oracle Python' "$(grep -o 'MODE COMPLET : .*, toutes verifiees' "$W/journal_python.txt")" "MODE COMPLET : $(att blocs) blocs, $(att transactions) transactions distinctes ; $(att doubles_signatures) doubles signatures Ed25519 et ML-DSA-65, toutes verifiees"; egal 'identifiants connus' "$(head -1 "$W/journal_python.txt" | python3 -c 'import json,sys; print(json.load(sys.stdin)["connus_sha256"])')" "$(att connus_sha256)"
+dire "Rust et Python : $(att blocs) blocs, hauteur $(att rapport_rust.hauteur), sommet $(att rapport_rust.sommet), emission $(att rapport_rust.emission) ; $(att doubles_signatures) doubles signatures"
+E='temoin : une signature modifiee doit etre refusee'; cp "$W/N/chain.dat" "$W/T/chain.dat"; python3 "$S/scripts/temoin_signature.py" "$W/T/chain.dat" > "$W/journal_temoin.txt"; "$N" repair "$W/T" >> "$W/journal_temoin.txt" 2>&1
+if "$N" report "$W/T" >> "$W/journal_temoin.txt" 2>&1; then dire 'Rust accepte une signature modifiee'; exit 1; fi; grep -q 'stored block [0-9]*' "$W/journal_temoin.txt"; if python3 "$S/ORACLE/oracle_hybride01.py" --mode=complet "$W/T/chain.dat" >> "$W/journal_temoin.txt" 2>&1; then dire 'Python accepte une signature modifiee'; exit 1; fi; grep -q 'ORACLE REFUSE' "$W/journal_temoin.txt"; dire 'Temoin : signature modifiee, refusee par Rust et par Python'
+rm "$W/T/chain.dat"; fini=1; dire "VERDICT : ACCORD EXACT, en $(( $(date +%s) - T0 )) s"; dire 'A completer et signer par le tiers : nom, lien eventuel avec le projet, moyen par lequel l empreinte a ete recue, date, remarques :'

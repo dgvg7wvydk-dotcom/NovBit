@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# =============================================================================
+# OBSOLETE - historical teaching prototype, December 2026. NOT the NOVBIT engine.
+# It signs with ECDSA (secp256k1) only: no Ed25519, no ML-DSA-65, NOT quantum-resistant.
+# Its monetary rules also differ (halving every 100 blocks). Current code: ../engine
+# OBSOLETE - prototype pedagogique historique. Ce n'est PAS le moteur NOVBIT.
+# =============================================================================
 """
 NOVBIT - une blockchain façon Bitcoin des débuts.
 Python 3.8+, aucune bibliothèque à installer.
