@@ -1,3 +1,8 @@
-# Files are checked by SHA-256: never convert line endings.
+# Keep exact bytes (SHA-256 checks): no line-ending conversion.
 engine/** -text
 replay/** -text
+
+# Language stats: count the Rust engine; drop the obsolete prototype and PDFs.
+*.rs linguist-detectable
+legacy/** linguist-vendored
+*.pdf linguist-documentation
